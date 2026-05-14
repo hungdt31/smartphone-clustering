@@ -1,0 +1,51 @@
+% !TEX root = ../main.tex
+\section{Phương pháp}
+
+\subsection{Bản chất của bài toán phân cụm}
+
+Trong đề tài này, mỗi mẫu smartphone được biểu diễn thành một vector đặc trưng nhiều chiều. Mỗi chiều tương ứng với một thuộc tính như giá bán, RAM, bộ nhớ trong, dung lượng pin, điểm CPU/GPU, màn hình, camera hoặc tính năng hỗ trợ 5G. Khi đó, một smartphone có thể được xem như một điểm trong không gian đặc trưng.
+
+Mục tiêu của clustering là nhóm các điểm gần nhau vào cùng một cụm. Hai điện thoại được xem là gần nhau nếu chúng giống nhau về giá, cấu hình, pin, màn hình, camera và các tính năng quan trọng. Kết quả clustering không phải là nhãn đúng/sai có sẵn, mà là các nhóm tự nhiên được phát hiện từ dữ liệu. Sau khi có cụm, ta phân tích đặc trưng trung bình của từng cụm để đặt tên như Budget, Mid-range, Premium hoặc Flagship.
+
+\subsection{Tiền xử lý dữ liệu}
+
+Các cột số được xử lý missing value bằng trung vị và sau đó chuẩn hóa bằng z-score. Với một thuộc tính số $x$, giá trị chuẩn hóa được tính theo công thức:
+
+\begin{equation}
+    z = \frac{x - \mu}{\sigma}
+\end{equation}
+
+Trong đó $\mu$ là trung bình và $\sigma$ là độ lệch chuẩn của thuộc tính trên tập dữ liệu. Các cột nhị phân được điền bằng giá trị xuất hiện nhiều nhất và giữ nguyên miền giá trị $0/1$.
+
+Việc chuẩn hóa là cần thiết vì các thuộc tính có thang đo rất khác nhau. Ví dụ \texttt{price} có thể ở mức hàng chục nghìn, \texttt{battery\_capacity} ở mức vài nghìn, trong khi \texttt{screen\_size} chỉ khoảng 5 đến 7 inch. Nếu không chuẩn hóa, khoảng cách giữa các điểm sẽ bị chi phối bởi các thuộc tính có giá trị số lớn, làm kết quả phân cụm thiếu cân bằng.
+
+\subsection{Chọn số cụm tối ưu}
+
+Với K-Means và Hierarchical Clustering, số cụm $k$ được chọn bằng cách thử nhiều giá trị trong khoảng cấu hình và so sánh hai tiêu chí:
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item \textbf{Elbow Method}: quan sát độ giảm của tổng bình phương khoảng cách trong cụm.
+    \item \textbf{Silhouette Score}: đo mức độ một điểm dữ liệu gần cụm của nó hơn so với cụm khác.
+\end{itemize}
+
+Silhouette Score của một điểm $i$ được tính theo:
+
+\begin{equation}
+    s(i) = \frac{b(i) - a(i)}{\max(a(i), b(i))}
+\end{equation}
+
+Trong đó $a(i)$ là khoảng cách trung bình từ điểm $i$ đến các điểm cùng cụm, còn $b(i)$ là khoảng cách trung bình nhỏ nhất từ điểm $i$ đến một cụm khác.
+
+Do Silhouette Score có độ phức tạp cao khi số dòng dữ liệu rất lớn, pipeline hiện tại tính Silhouette trên một mẫu ngẫu nhiên, mặc định \texttt{10000} dòng. Cách này giữ được ý nghĩa so sánh tương đối giữa các giá trị $k$ nhưng tránh việc chương trình bị treo khi dataset có khoảng 1 triệu dòng.
+
+\subsection{Thuật toán phân cụm}
+
+Project triển khai và so sánh ba phương pháp:
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item \textbf{MiniBatch K-Means}: phân cụm dựa trên tâm cụm, phù hợp với dữ liệu lớn vì cập nhật tâm cụm theo các batch nhỏ thay vì xử lý toàn bộ dữ liệu trong mỗi lần cập nhật.
+    \item \textbf{Hierarchical Clustering}: dùng chiến lược gom cụm phân cấp với Ward linkage, cho phép quan sát quan hệ cụm qua dendrogram.
+    \item \textbf{DBSCAN}: phân cụm dựa trên mật độ, có khả năng phát hiện nhiễu nhưng nhạy với tham số \texttt{eps} và \texttt{min\_samples}.
+\end{itemize}
+
+Với dữ liệu 1 triệu dòng, Hierarchical Clustering và DBSCAN rất tốn thời gian và bộ nhớ. Vì vậy pipeline đặt giới hạn mặc định \texttt{--heavy-method-max-rows 50000}; nếu dữ liệu vượt giới hạn này, hai thuật toán nặng sẽ được bỏ qua để đảm bảo chương trình vẫn hoàn thành. K-Means vẫn được chạy trên toàn bộ dữ liệu.

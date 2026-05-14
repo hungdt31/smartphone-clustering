@@ -1,0 +1,64 @@
+% !TEX root = ../main.tex
+\section{Kết quả thực nghiệm}
+
+Các hình trong phần này được sinh tự động trong thư mục \texttt{outputs/} sau khi chạy pipeline. Nếu biên dịch báo cáo trước khi chạy chương trình, LaTeX sẽ hiển thị khung giữ chỗ.
+
+\subsection{Chọn số cụm}
+
+\begin{figure}[H]
+    \centering
+    \maybeincludegraphics[width=0.95\linewidth]{../outputs/01_optimal_k.png}
+    \caption{Elbow Method và Silhouette Score để chọn số cụm tối ưu.}
+\end{figure}
+
+Hình này gồm hai biểu đồ hỗ trợ chọn số cụm $k$. Biểu đồ Elbow thể hiện giá trị inertia, tức tổng bình phương khoảng cách từ các điểm dữ liệu đến tâm cụm gần nhất. Khi $k$ tăng, inertia luôn giảm vì có nhiều tâm cụm hơn để mô tả dữ liệu. Điểm cần quan sát là vị trí mà inertia bắt đầu giảm chậm lại; vị trí đó được gọi là ``khuỷu tay'' và thường là một ứng viên tốt cho số cụm.
+
+Biểu đồ Silhouette thể hiện mức độ tách biệt giữa các cụm. Giá trị Silhouette càng cao thì các điểm trong cùng cụm càng gần nhau và càng xa các cụm khác. Trong pipeline, $k$ được chọn theo giá trị Silhouette cao nhất trong khoảng thử nghiệm. Với dữ liệu lớn, chỉ số này được tính trên một mẫu ngẫu nhiên để tránh chi phí tính toán quá cao.
+
+\subsection{Trực quan hóa cụm bằng PCA}
+
+\begin{figure}[H]
+    \centering
+    \maybeincludegraphics[width=\linewidth]{../outputs/02_cluster_scatter.png}
+    \caption{So sánh kết quả phân cụm của K-Means, Hierarchical Clustering và DBSCAN trên không gian PCA hai chiều.}
+\end{figure}
+
+Biểu đồ này dùng PCA để chiếu dữ liệu từ không gian nhiều chiều xuống hai chiều, giúp quan sát trực quan cấu trúc cụm. Mỗi điểm tương ứng với một smartphone, màu sắc biểu diễn nhãn cụm mà thuật toán gán cho điểm đó. Nếu các màu tạo thành các vùng tương đối tách biệt, kết quả phân cụm có thể được xem là dễ diễn giải hơn. Nếu các màu chồng lấn mạnh, dữ liệu có thể không có ranh giới cụm rõ ràng trong không gian hai chiều.
+
+Cần lưu ý rằng PCA scatter chỉ là hình chiếu trực quan. Dữ liệu gốc vẫn được phân cụm trong không gian đầy đủ các thuộc tính sau chuẩn hóa. Vì vậy, biểu đồ PCA giúp quan sát xu hướng tổng quát, nhưng không nên dùng nó như bằng chứng duy nhất để kết luận chất lượng phân cụm.
+
+\subsection{Dendrogram}
+
+\begin{figure}[H]
+    \centering
+    \maybeincludegraphics[width=\linewidth]{../outputs/03_dendrogram.png}
+    \caption{Dendrogram của Hierarchical Clustering với Ward linkage.}
+\end{figure}
+
+Dendrogram mô tả quá trình gom cụm theo phương pháp phân cấp. Ban đầu, mỗi điểm được xem như một cụm riêng. Sau đó, các cụm gần nhau được gộp dần lại cho đến khi toàn bộ dữ liệu nằm trong một cây phân cấp. Trục dọc thể hiện khoảng cách hoặc mức độ khác biệt tại thời điểm hai cụm được gộp.
+
+Khi quan sát dendrogram, các nhánh được nối ở độ cao thấp cho thấy các nhóm có mức độ tương đồng cao. Ngược lại, các nhánh chỉ gộp ở độ cao lớn cho thấy sự khác biệt rõ hơn giữa các nhóm. Với dataset lớn, dendrogram thường được vẽ trên một mẫu dữ liệu thay vì toàn bộ 1 triệu dòng, vì Hierarchical Clustering có chi phí tính toán và bộ nhớ rất cao.
+
+\subsection{Phân phối thuộc tính theo cụm}
+
+\begin{figure}[H]
+    \centering
+    \maybeincludegraphics[width=\linewidth]{../outputs/04_boxplots.png}
+    \caption{Boxplot của một số thuộc tính quan trọng theo cụm K-Means.}
+\end{figure}
+
+Boxplot dùng để so sánh phân phối của các thuộc tính quan trọng giữa các cụm. Mỗi hộp biểu diễn khoảng tứ phân vị của một thuộc tính trong một cụm, đường nằm giữa hộp là trung vị, còn các điểm nằm xa có thể được xem là giá trị ngoại lệ. Trong bài toán smartphone, các thuộc tính như giá, RAM, pin và bộ nhớ trong giúp nhận diện rõ sự khác nhau giữa các phân khúc.
+
+Ví dụ, nếu cụm có boxplot giá cao hơn rõ rệt và RAM trung vị lớn hơn, cụm đó có thể tương ứng với nhóm sản phẩm cao cấp hơn. Nếu một cụm có pin lớn nhưng giá không quá cao, đó có thể là nhóm máy tầm trung tập trung vào thời lượng pin. Nhờ đó, boxplot hỗ trợ diễn giải ý nghĩa thực tế của từng cụm thay vì chỉ nhìn nhãn cụm dạng số.
+
+\subsection{Profile trung bình của cụm}
+
+\begin{figure}[H]
+    \centering
+    \maybeincludegraphics[width=\linewidth]{../outputs/05_cluster_heatmap.png}
+    \caption{Heatmap profile trung bình theo cụm K-Means.}
+\end{figure}
+
+Heatmap thể hiện profile trung bình của từng cụm trên nhiều thuộc tính cùng lúc. Mỗi ô trong heatmap cho biết mức độ cao hoặc thấp của một thuộc tính trong một cụm, sau khi các giá trị trung bình được chuẩn hóa về khoảng tương đối để dễ so sánh màu sắc. Các con số chú thích trong ô là giá trị trung bình gốc, giúp người đọc vừa thấy xu hướng màu sắc vừa đọc được giá trị cụ thể.
+
+Biểu đồ này đặc biệt hữu ích cho việc đặt tên cụm. Cụm có giá thấp, RAM thấp và ít tính năng cao cấp có thể được gán nhãn Budget. Cụm có giá cao, RAM lớn, điểm CPU/GPU cao và nhiều tính năng hiện đại có thể được xem là Premium hoặc Flagship. Như vậy, heatmap là công cụ chính để chuyển kết quả clustering từ nhãn số sang diễn giải nghiệp vụ.

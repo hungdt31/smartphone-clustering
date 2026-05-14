@@ -1,0 +1,56 @@
+% !TEX root = ../main.tex
+\section{Đánh giá và nhận xét}
+
+\subsection{Chỉ số đánh giá}
+
+Pipeline sử dụng ba chỉ số đánh giá nội bộ:
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item \textbf{Silhouette Score}: càng gần 1 càng tốt.
+    \item \textbf{Davies-Bouldin Index}: càng nhỏ càng tốt.
+    \item \textbf{Calinski-Harabasz Index}: càng lớn càng tốt.
+\end{itemize}
+
+Kết quả so sánh được in trực tiếp trên terminal khi chạy \texttt{main.py}. Trong báo cáo cuối cùng, có thể điền bảng kết quả thực tế vào Bảng~\ref{tab:evaluation}.
+
+\begin{table}[H]
+\centering
+\caption{Bảng so sánh kết quả phân cụm}
+\label{tab:evaluation}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Phương pháp} & \textbf{Số cụm} & \textbf{Noise \%} & \textbf{Silhouette} & \textbf{Davies-Bouldin}\\
+\midrule
+K-Means & -- & -- & -- & --\\
+Hierarchical & -- & -- & -- & --\\
+DBSCAN & -- & -- & -- & --\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Kết quả phân tích cụm K-Means}
+
+Trong một lần chạy thực nghiệm với $k=2$, pipeline tách dữ liệu thành hai cụm chính. Cụm thứ nhất có giá trung bình thấp hơn, RAM trung bình thấp hơn và dung lượng pin cao hơn. Cụm thứ hai có giá trung bình cao hơn, RAM trung bình cao hơn và tập trung nhiều thương hiệu cao cấp hơn.
+
+\begin{table}[H]
+\centering
+\caption{Ví dụ profile cụm K-Means với $k=2$}
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Cụm} & \textbf{Giá TB} & \textbf{RAM TB} & \textbf{Pin TB} & \textbf{Bộ nhớ TB} & \textbf{5G TB}\\
+\midrule
+Cluster 0 & 25,641.65 & 7.18 & 5,011.50 & 173.07 & 0.70\\
+Cluster 1 & 73,534.91 & 12.04 & 4,404.91 & 172.80 & 0.70\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Về phân bố thương hiệu, Cluster 0 tập trung nhiều hãng như Xiaomi, Realme, Vivo, Motorola và Oppo. Cluster 1 tập trung nhiều Apple, Google, Samsung, OnePlus và Nothing. Điều này cho thấy kết quả phân cụm không chỉ tách theo giá, mà còn phản ánh phần nào định vị thương hiệu và phân khúc sản phẩm.
+
+\subsection{Nhận xét}
+
+K-Means là phương pháp chính để phân tích và đặt tên cụm trong pipeline vì thuật toán đơn giản, dễ diễn giải bằng tâm cụm và phù hợp với dữ liệu đã chuẩn hóa. Hierarchical Clustering hỗ trợ quan sát cấu trúc phân cấp của dữ liệu thông qua dendrogram. DBSCAN hữu ích khi cần phát hiện các điểm nhiễu, tuy nhiên hiệu quả phụ thuộc mạnh vào tham số mật độ.
+
+Khi có kết quả thực nghiệm cụ thể, nên phân tích từng cụm dựa trên giá trung bình, RAM, bộ nhớ trong, dung lượng pin, tốc độ xử lý và tỷ lệ hỗ trợ 5G. Các cụm có thể được đặt tên theo mức giá trung bình: Budget, Mid-range, Upper-mid, Premium và Flagship.
+
+Với quy mô 1 triệu dòng, MiniBatch K-Means là lựa chọn thực tế nhất để chạy trên toàn bộ dữ liệu. Hierarchical Clustering và DBSCAN vẫn có ý nghĩa tham khảo về mặt phương pháp, nhưng không phù hợp để chạy trực tiếp trên toàn bộ tập dữ liệu lớn nếu không có chiến lược lấy mẫu, giảm chiều hoặc hạ tầng tính toán mạnh hơn.

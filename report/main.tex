@@ -1,0 +1,125 @@
+% !TEX program = xelatex
+% !TEX encoding = UTF-8 Unicode
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setmainlanguage{vietnamese}
+\setmainfont{Times New Roman}
+
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{listings}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    citecolor=blue!60!black,
+    urlcolor=blue!60!black
+}
+
+\lstdefinestyle{pythonstyle}{
+    language=Python,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue!70!black},
+    stringstyle=\color{green!40!black},
+    commentstyle=\color{gray},
+    breaklines=true,
+    frame=single,
+    showstringspaces=false,
+    tabsize=4
+}
+\lstset{style=pythonstyle}
+
+\newcommand{\projectname}{Phân cụm điện thoại thông minh}
+\newcommand{\datasetname}{Smartphones Specification \& Prices}
+
+\newcommand{\maybeincludegraphics}[2][]{%
+    \IfFileExists{#2}{%
+        \includegraphics[#1]{#2}%
+    }{%
+        \fbox{%
+            \begin{minipage}[c][5cm][c]{0.9\linewidth}
+                \centering
+                Chưa tìm thấy hình: \path{#2}\\
+                Chạy pipeline bằng \texttt{python main.py} để sinh kết quả.
+            \end{minipage}
+        }%
+    }%
+}
+
+\begin{document}
+
+\begin{titlepage}
+    \newgeometry{left=2.4cm,right=2.4cm,top=1.8cm,bottom=2cm}
+    \thispagestyle{empty}
+    \centering
+
+    {\bfseries\Large ĐẠI HỌC QUỐC GIA TP. HỒ CHÍ MINH\par}
+    \vspace{0.2cm}
+    {\bfseries\Large TRƯỜNG ĐẠI HỌC BÁCH KHOA\par}
+    \vspace{0.25cm}
+    {\large KHOA KHOA HỌC VÀ KỸ THUẬT MÁY TÍNH\par}
+
+    \vspace{0.75cm}
+    \includegraphics[width=3.4cm]{images/HCMUT_official_logo.png}
+
+    \vspace{0.8cm}
+    {\color{blue!65!black}\rule{0.78\linewidth}{1.2pt}\par}
+    \vspace{0.75cm}
+
+    {\Large\bfseries BÁO CÁO BÀI TẬP LỚN\par}
+    \vspace{0.35cm}
+    {\Large MÔN HỌC: \textbf{KHAI PHÁ DỮ LIỆU}\par}
+
+    \vspace{1.35cm}
+    {\Huge\bfseries \projectname\par}
+    \vspace{0.45cm}
+    {\large Báo cáo thực nghiệm với thuật toán K-Means, Hierarchical Clustering và DBSCAN\par}
+
+    \vspace{0.75cm}
+    {\color{blue!65!black}\rule{0.58\linewidth}{0.8pt}\par}
+
+    \vfill
+
+    \begin{minipage}{0.82\linewidth}
+        \large
+        \begin{tabular}{@{}>{\bfseries}l@{\hspace{0.8cm}}l@{}}
+            Sinh viên thực hiện: & Đoàn Trí Hùng \\
+            Mã sinh viên: & 2211322 \\
+            Giảng viên hướng dẫn: & ................................ \\
+            Ngày thực hiện: & \today \\
+        \end{tabular}
+    \end{minipage}
+
+    \vfill
+
+    {\large TP. Hồ Chí Minh, năm 2026\par}
+    \restoregeometry
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\input{sections/01_mo_dau}
+\input{sections/02_du_lieu}
+\input{sections/03_phuong_phap}
+\input{sections/04_thiet_ke_chuong_trinh}
+\input{sections/05_ket_qua_thuc_nghiem}
+\input{sections/06_danh_gia_nhan_xet}
+\input{sections/07_ket_luan}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

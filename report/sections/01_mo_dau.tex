@@ -1,0 +1,57 @@
+% !TEX root = ../main.tex
+\section{Mở đầu}
+
+\subsection{Bối cảnh}
+
+Thị trường điện thoại thông minh phát triển nhanh với nhiều phân khúc sản phẩm khác nhau. Một mẫu smartphone thường được mô tả bởi nhiều thuộc tính như giá bán, dung lượng RAM, bộ nhớ trong, dung lượng pin, kích thước màn hình, tần số quét, thông số camera, khả năng sạc nhanh, hỗ trợ 5G và các tính năng kết nối khác. Số lượng thuộc tính lớn làm cho việc so sánh thủ công giữa các mẫu máy trở nên khó khăn, đặc biệt khi cần nhìn nhận toàn bộ thị trường thay vì chỉ so sánh từng cặp sản phẩm.
+
+Trong khai phá dữ liệu, phân cụm là một kỹ thuật học không giám sát dùng để phát hiện các nhóm đối tượng có đặc điểm tương đồng. Với dữ liệu smartphone, phân cụm có thể giúp nhận diện các nhóm sản phẩm tự nhiên dựa trên cấu hình và giá, từ đó hỗ trợ phân tích phân khúc thị trường như giá rẻ, tầm trung, cận cao cấp, cao cấp hoặc flagship.
+
+\subsection{Đặt vấn đề}
+
+Bài toán đặt ra là: từ một tập dữ liệu gồm nhiều mẫu điện thoại thông minh và các thuộc tính kỹ thuật tương ứng, làm thế nào để tự động chia các mẫu máy thành những nhóm có ý nghĩa? Việc phân nhóm này không có nhãn đúng sai có sẵn, do đó không thể áp dụng trực tiếp các thuật toán phân loại có giám sát.
+
+Một số khó khăn chính của bài toán gồm:
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item Dữ liệu có nhiều thuộc tính với thang đo khác nhau, ví dụ giá bán, dung lượng pin, RAM và kích thước màn hình.
+    \item Một số thuộc tính có thể bị thiếu giá trị, cần xử lý trước khi đưa vào mô hình.
+    \item Số cụm phù hợp chưa biết trước, cần có tiêu chí chọn hoặc đánh giá.
+    \item Kết quả phân cụm cần được diễn giải để có ý nghĩa trong bối cảnh smartphone, không chỉ dừng lại ở nhãn cụm dạng số.
+\end{itemize}
+
+Vì vậy, đề tài cần xây dựng một quy trình đầy đủ từ tiền xử lý dữ liệu, chọn tham số, chạy thuật toán, trực quan hóa đến đánh giá và diễn giải kết quả.
+
+\subsection{Giải pháp}
+
+Đề tài xây dựng một pipeline phân cụm smartphone bằng Python. Pipeline áp dụng các bước khai phá dữ liệu cơ bản: nạp dữ liệu, khám phá dữ liệu, tiền xử lý, chọn số cụm tối ưu, chạy nhiều thuật toán phân cụm, trực quan hóa, phân tích cụm và đánh giá mô hình.
+
+Ba thuật toán được sử dụng để so sánh gồm:
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item \textbf{K-Means}: dùng làm phương pháp chính để chia dữ liệu thành $k$ cụm dựa trên tâm cụm.
+    \item \textbf{Hierarchical Clustering}: dùng để quan sát cấu trúc phân cấp của dữ liệu thông qua dendrogram.
+    \item \textbf{DBSCAN}: dùng để thử nghiệm cách tiếp cận dựa trên mật độ và phát hiện điểm nhiễu.
+\end{itemize}
+
+Số cụm $k$ được lựa chọn dựa trên Elbow Method và Silhouette Score. Sau khi phân cụm, đề tài sử dụng các biểu đồ PCA scatter, dendrogram, boxplot và heatmap để trực quan hóa kết quả. Các cụm K-Means được phân tích theo đặc trưng trung bình và được gợi ý tên dựa trên mức giá trung bình.
+
+\subsection{Phạm vi đề tài}
+
+Phạm vi của đề tài được giới hạn như sau:
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item Dữ liệu sử dụng là tập \datasetname{} từ Kaggle \cite{smartphone_dataset}.
+    \item Đề tài tập trung vào bài toán phân cụm không giám sát, không xây dựng mô hình dự đoán giá hoặc phân loại hãng điện thoại.
+    \item Các thuộc tính đầu vào chính là thuộc tính số và nhị phân. Thuộc tính phân loại như hãng sản xuất được dùng chủ yếu để diễn giải sau phân cụm.
+    \item Kết quả đánh giá dựa trên các chỉ số nội bộ như Silhouette Score, Davies-Bouldin Index và Calinski-Harabasz Index.
+    \item Pipeline được thiết kế phục vụ mục tiêu học thuật và phân tích dữ liệu, chưa hướng đến triển khai thành hệ thống khuyến nghị sản phẩm hoàn chỉnh.
+\end{itemize}
+
+\subsection{Ý nghĩa}
+
+Về mặt học thuật, đề tài minh họa quy trình áp dụng phân cụm trong khai phá dữ liệu từ dữ liệu thô đến kết quả có thể diễn giải. Người học có thể quan sát vai trò của từng bước: chuẩn hóa dữ liệu, chọn số cụm, so sánh thuật toán và đánh giá bằng các chỉ số nội bộ.
+
+Về mặt ứng dụng, kết quả phân cụm có thể hỗ trợ nhận diện các phân khúc smartphone dựa trên cấu hình và giá bán. Các nhóm sản phẩm này có thể dùng làm cơ sở cho phân tích thị trường, so sánh sản phẩm, xây dựng chiến lược định vị hoặc đề xuất sản phẩm phù hợp với nhu cầu người dùng.
+
+Về mặt kỹ thuật, project được tổ chức theo hướng module hóa và hướng đối tượng. Mỗi bước xử lý nằm trong một class riêng, giúp dễ bảo trì, dễ thay thế thuật toán và dễ mở rộng thêm biểu đồ hoặc chỉ số đánh giá mới.

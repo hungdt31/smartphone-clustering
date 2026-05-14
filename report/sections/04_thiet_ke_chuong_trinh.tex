@@ -1,0 +1,69 @@
+% !TEX root = ../main.tex
+\section{Thiết kế chương trình}
+
+Mã nguồn được tổ chức theo hướng module hóa. Mỗi bước trong pipeline được đóng gói trong một class riêng, giúp dễ kiểm thử và thay thế từng phần.
+
+\begin{table}[H]
+\centering
+\caption{Cấu trúc các bước xử lý}
+\begin{tabular}{p{4cm}p{9cm}}
+\toprule
+\textbf{File} & \textbf{Vai trò}\\
+\midrule
+\texttt{step1\_loader.py} & Đọc file CSV theo chunk, chuẩn hóa tên cột và in thống kê khám phá dữ liệu.\\
+\texttt{step2\_preprocessor.py} & Chọn thuộc tính, điền missing value và chuẩn hóa dữ liệu.\\
+\texttt{step3\_optimizer.py} & Tìm số cụm tối ưu bằng Elbow và Silhouette trên sample.\\
+\texttt{step4\_clusterer.py} & Chạy MiniBatch K-Means và giới hạn các thuật toán nặng trên dữ liệu lớn.\\
+\texttt{step5\_visualizer.py} & Sinh biểu đồ PCA scatter, dendrogram, boxplot và heatmap.\\
+\texttt{step6\_analyzer.py} & Phân tích profile cụm, phân bố brand và gợi ý tên cụm.\\
+\texttt{step7\_evaluator.py} & So sánh các thuật toán bằng các chỉ số đánh giá nội bộ.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Luồng thực thi}
+
+\begin{lstlisting}[caption={Entry point trong main.py}]
+loader = DataLoader(filepath=args.file,
+                    chunksize=args.chunk_size,
+                    max_rows=max_rows)
+df = loader.load()
+loader.explore()
+
+preprocessor = Preprocessor()
+X_scaled = preprocessor.fit_transform(df)
+
+optimizer = KOptimizer(k_range=range(args.k_min, args.k_max + 1),
+                       output_dir=args.output_dir,
+                       silhouette_sample_size=args.silhouette_sample)
+best_k = optimizer.find(X_scaled)
+
+clusterer = Clusterer(k=best_k,
+                      dbscan_eps=args.dbscan_eps,
+                      dbscan_min_samples=args.dbscan_min,
+                      silhouette_sample_size=args.silhouette_sample,
+                      heavy_method_max_rows=args.heavy_method_max_rows)
+clusterer.fit_all(X_scaled)
+
+visualizer = Visualizer(output_dir=args.output_dir)
+visualizer.plot_all(X_scaled, df, clusterer)
+
+analyzer = ClusterAnalyzer(output_dir=args.output_dir)
+analyzer.analyze(df, clusterer.labels_["kmeans"])
+
+evaluator = Evaluator(silhouette_sample_size=args.silhouette_sample)
+evaluator.compare(X_scaled, clusterer.labels_)
+\end{lstlisting}
+
+\subsection{Cấu hình cho dữ liệu lớn}
+
+Pipeline có một số tham số phục vụ dữ liệu lớn:
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item \texttt{--chunk-size}: số dòng đọc trong mỗi chunk, mặc định \texttt{100000}.
+    \item \texttt{--max-rows}: số dòng tối đa giữ lại để chạy pipeline; giá trị \texttt{0} nghĩa là đọc toàn bộ file.
+    \item \texttt{--silhouette-sample}: số dòng sample để tính Silhouette, mặc định \texttt{10000}.
+    \item \texttt{--heavy-method-max-rows}: giới hạn số dòng cho Hierarchical và DBSCAN, mặc định \texttt{50000}.
+\end{itemize}
+
+Thiết kế này cho phép chương trình vẫn đọc đủ dataset lớn, nhưng tránh các phép tính có độ phức tạp quá cao trên toàn bộ 1 triệu dòng.

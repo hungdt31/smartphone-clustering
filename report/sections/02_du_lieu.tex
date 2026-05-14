@@ -1,0 +1,49 @@
+% !TEX root = ../main.tex
+\section{Dữ liệu}
+
+Tập dữ liệu sử dụng trong project là \datasetname{} từ Kaggle \cite{smartphone_dataset}. Mỗi dòng dữ liệu biểu diễn một mẫu smartphone với các thuộc tính mô tả cấu hình, tính năng và giá bán.
+
+\subsection{Nguồn dữ liệu và cách chuẩn bị}
+
+File dữ liệu đầu vào được lưu dưới dạng CSV và đặt tại đường dẫn \texttt{data/smartphones.csv}. Khi chạy chương trình, class \texttt{DataLoader} đọc file này bằng thư viện \texttt{pandas}, sau đó in ra các thông tin tổng quan như kích thước dữ liệu, danh sách cột, kiểu dữ liệu, tỷ lệ missing value và thống kê mô tả của các thuộc tính số.
+
+Với dataset có quy mô lớn, chương trình không đọc toàn bộ file trong một lần gọi \texttt{read\_csv}. Thay vào đó, dữ liệu được đọc theo từng chunk, mặc định \texttt{100000} dòng mỗi chunk. Cách làm này giúp giảm áp lực bộ nhớ trong giai đoạn nạp và chuẩn hóa schema. Trong cấu hình hiện tại, tham số \texttt{--max-rows 0} nghĩa là đọc toàn bộ file theo chunk; nếu cần chạy thử nhanh, người dùng có thể đặt \texttt{--max-rows} thành một số nhỏ hơn.
+
+Việc khám phá dữ liệu ban đầu có vai trò quan trọng vì giúp xác định dữ liệu có đủ cột cần thiết cho mô hình hay không, thuộc tính nào bị thiếu giá trị và các biến số có thang đo chênh lệch lớn đến mức nào. Những thông tin này là cơ sở để lựa chọn chiến lược tiền xử lý ở bước sau, đặc biệt là điền missing value và chuẩn hóa dữ liệu.
+
+\subsection{Nhóm thuộc tính}
+
+Pipeline chọn các thuộc tính số và nhị phân để đưa vào mô hình phân cụm. Các thuộc tính phân loại như hãng sản xuất hoặc hệ điều hành không được đưa trực tiếp vào mô hình, nhưng có thể dùng để diễn giải cụm sau khi phân cụm.
+
+\begin{longtable}{p{4cm}p{10cm}}
+\caption{Các nhóm thuộc tính được sử dụng trong pipeline}\\
+\toprule
+\textbf{Nhóm thuộc tính} & \textbf{Ví dụ thuộc tính}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Nhóm thuộc tính} & \textbf{Ví dụ thuộc tính}\\
+\midrule
+\endhead
+Thông tin giá và bộ nhớ & \texttt{price}, \texttt{ram\_capacity}, \texttt{internal\_memory}\\
+Cấu hình phần cứng & \texttt{battery\_capacity}, \texttt{processor\_speed}, \texttt{num\_cores}\\
+Màn hình và camera & \texttt{screen\_size}, \texttt{refresh\_rate}, \texttt{primary\_camera\_rear}, \texttt{primary\_camera\_front}\\
+Tính năng nhị phân & \texttt{has\_5g}, \texttt{has\_nfc}, \texttt{has\_ir\_blaster}, \texttt{fast\_charging\_available}\\
+\bottomrule
+\end{longtable}
+
+\subsection{Các thuộc tính dùng để phân cụm}
+
+Các thuộc tính được chọn vì chúng phản ánh trực tiếp phân khúc smartphone: giá bán, hiệu năng, pin, màn hình, camera, kết nối và đặc điểm thiết kế. Trong dữ liệu hiện tại, sau khi chuẩn hóa tên cột, các thuộc tính chính được đưa vào mô hình gồm:
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item \textbf{Giá và bộ nhớ}: \texttt{price}, \texttt{ram\_capacity}, \texttt{internal\_memory}.
+    \item \textbf{Hiệu năng}: \texttt{gpu\_score}, \texttt{cpu\_score}, \texttt{launch\_year}.
+    \item \textbf{Pin và sạc}: \texttt{battery\_capacity}, \texttt{fast\_charging}, \texttt{wireless\_charging}.
+    \item \textbf{Màn hình}: \texttt{screen\_size}, \texttt{refresh\_rate}, \texttt{screen\_to\_body\_ratio}.
+    \item \textbf{Camera}: \texttt{primary\_camera\_rear}, \texttt{primary\_camera\_front}.
+    \item \textbf{Tính năng nhị phân}: \texttt{has\_5g}, \texttt{dual\_sim}, \texttt{expandable\_storage}, \texttt{water\_resistance}, \texttt{fingerprint\_sensor}, \texttt{face\_unlock}.
+    \item \textbf{Thiết kế vật lý}: \texttt{weight\_g}, \texttt{thickness\_mm}, \texttt{colors\_available}.
+\end{itemize}
+
+Các cột như \texttt{brand\_name}, \texttt{model\_name}, \texttt{os}, \texttt{chipset}, \texttt{display\_type} và \texttt{camera\_setup} không được đưa trực tiếp vào K-Means vì đây là dữ liệu phân loại hoặc văn bản. Những cột này không có khoảng cách số học tự nhiên, nhưng vẫn hữu ích trong giai đoạn diễn giải kết quả, ví dụ phân tích top brand trong từng cụm.
